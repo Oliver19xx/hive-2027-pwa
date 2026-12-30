@@ -1,63 +1,64 @@
-# HIVE Festival 2027 · Lineup PWA
+# HIVE Festival 2027 · Lineup & Crew-App
 
-Offline-fähige **Progressive Web App (PWA)** für das **Hive Festival 2027** (18.–20. Juni 2027, Ferropolis) mit **7 Stages & 152 Acts**:
+**18.–20. Juni 2027 · Ferropolis (Gräfenhainichen) · 7 Stages · 152 Acts**
 
-- **Must-See** (`#d4ff00`) & **Vielleicht** (`#ff6b1a`) Markierungen
-- **Stage-, Genre- & Suchfilter** sowie „Nur markierte“-Toggle
-- **Echtzeit-Team-Sync** über **Team-ID + Nickname** (ohne E-Mail-/Passwort-Login) via **Supabase Realtime**
-- **GitHub Pages Ready** (automatischer Deploy per GitHub Actions Workflow)
-- **Offline-First**: Service Worker (`vite-plugin-pwa`), lokaler Cache & Offline-Queue für schlechten Empfang auf dem Gelände
+Die kostenlose Web-App für deinen perfekten Festival-Plan: Markiere deine Lieblings-Artists, behalte deine Auswahl jederzeit offline dabei und plane live mit deinen Freunden – **komplett ohne Registrierung, E-Mail oder Passwort**.
 
 ---
 
-## 1. Supabase einrichten (2 Minuten)
+## 📱 Direkt öffnen
 
-1. Erstelle ein kostenloses Projekt unter [supabase.com](https://supabase.com).
-2. Öffne **SQL Editor → New Query** und führe den Inhalt von [`supabase/schema.sql`](supabase/schema.sql) aus.
-3. Kopiere unter **Project Settings → API**:
-   - **Project URL** → `VITE_SUPABASE_URL`
-   - **anon public key** → `VITE_SUPABASE_ANON_KEY`
+👉 **[HIVE 2027 App öffnen](https://oliver19xx.github.io/hive-2027-pwa/)**
 
----
+### Als App auf dem Handy installieren
+So hast du die App wie eine echte Festival-App auf deinem Homescreen – inklusive Offline-Modus:
 
-## 2. Auf GitHub Pages deployen (für alle öffentlich erreichbar)
-
-1. Pushe dieses Projekt in ein neues GitHub-Repository (Branch `main`).
-2. Gehe im Repo auf **Settings → Secrets and variables → Actions** und lege zwei Repository Secrets an:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-3. Gehe auf **Settings → Pages → Source** und wähle **GitHub Actions**.
-4. Der Workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) baut die App automatisch und veröffentlicht sie unter:
-   `https://<DEIN-USERNAME>.github.io/<DEIN-REPO>/`
+- **iPhone (Safari):** App-Link öffnen → auf das **Teilen-Symbol** tippen → **„Zum Home-Bildschirm“** wählen.
+- **Android (Chrome):** App-Link öffnen → oben rechts auf **Menü (`⋮`)** tippen → **„App installieren“** bzw. **„Zum Startbildschirm hinzufügen“**.
 
 ---
 
-## 3. Lokal testen
+## ✨ Was du damit machen kannst
 
-### Mit Supabase (wie in Produktion)
-```bash
-cp .env.example .env
-# Werte in .env eintragen
-npm install
-npm run dev
-```
+- **Artists markieren:** Mit einem Tipp setzt du jeden Act auf **Must** (*Must-See*) oder **Evtl.** (*Vielleicht*). Nochmal tippen hebt die Markierung wieder auf.
+- **Schnell filtern & suchen:** Suche nach Artist-Namen oder filtere nach **Stage**, **Genre** und **„Nur markierte“**.
+- **Deine Merkliste („Meine“):** Sieh alle deine Must-Sees und Vielleichts auf einen Blick, kopiere sie als Text (z. B. für eure WhatsApp-Gruppe) oder speichere ein Backup.
+- **Gemeinsam planen („Team“):**
+  1. Erstelle eine **Team-ID** (z. B. mit einem Gruppennamen und deinem Nickname) oder tritt mit der Team-ID deiner Freunde bei.
+  2. Teile den **Einladungslink** oder die 6-stellige **Team-ID**.
+  3. Seht sofort live, **welche Artists ihr zusammen hören wollt** – inklusive Rangliste der größten Überschneidungen und Filter nach einzelnen Freunden.
 
-### Ohne Supabase (lokales Node.js-SSE-Fallback-Backend)
-```bash
-npm install
-npm run build
-npm start
-# Läuft unter http://localhost:8787
-```
+---
 
-## Tests & Checks
+## 📶 Funktioniert auch ohne Empfang
 
-```bash
-npm run test:lineup   # Validiert src/data/lineup.json (152 Artists, 7 Stages)
-npm run test:server   # Testet das lokale Fallback-Sync-Backend
-npm run build         # TypeScript-Check + Vite-Bundle + Service Worker & Webmanifest
-```
+Schlechter Mobilfunk auf dem Festivalgelände? Kein Problem:
+- Einmal geöffnet, stehen alle **7 Stages und 152 Acts** auch **offline** bereit.
+- Deine Markierungen werden sofort auf dem Handy gespeichert.
+- Sobald du wieder Empfang hast, werden deine Änderungen automatisch mit deinem Team synchronisiert.
 
-## Lineup / Timetable erweitern
+---
 
-Alle 152 Acts liegen in `src/data/lineup.json`. Bestehende `id`-Slugs beibehalten, dann bleiben alle Team-Favoriten erhalten. Optionale Timetable-Felder (`day`, `startTime`, `endTime`) sind bereits vorgesehen.
+## 🎛️ Die 7 Stages im Überblick
+
+| Stage | Musikrichtung | Acts |
+| :--- | :--- | ---: |
+| **Techno Castle** | Hardtechno · Industrial · Live | 26 |
+| **Groove Beach** | Groove · Trance · Eurodance | 27 |
+| **Rage Cage** | Hardcore · Rawstyle · Uptempo | 33 |
+| **Junkyard** | Raw Techno · Hypnotic | 19 |
+| **Schranz Reaktor** | Schranz · Industrial · Hard | 24 |
+| **Bounce Temple** | Bounce · Hyper · B2B | 11 |
+| **Sleepless** | Hardtechno · Tekk · Afterhour | 12 |
+
+---
+
+## 🔒 Datenschutz kurz erklärt
+
+- **Kein Konto nötig:** Es werden keine E-Mail-Adressen, Passwörter oder persönlichen Daten abgefragt.
+- **Sichtbarkeit im Team:** Nur dein gewählter Nickname und deine Artist-Markierungen werden in deinem Team geteilt. Wer die Team-ID kennt, kann dem Team beitreten – teile sie also am besten nur mit deiner Crew.
+- **Ohne Team:** Wenn du keinem Team beitrittst, bleiben alle deine Markierungen ausschließlich lokal auf deinem eigenen Handy.
+
+---
+
+*Viel Spaß in der Stadt aus Eisen – wir sehen uns bei Ferropolis! ⚡*
