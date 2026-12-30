@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#09090b"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#27272a" stroke-width="8"/>
+  <polygon points="256,78 408,166 408,346 256,434 104,346 104,166" fill="#121216" stroke="#d4ff00" stroke-width="20" stroke-linejoin="round"/>
+  <polygon points="256,142 354,199 354,313 256,370 158,313 158,199" fill="none" stroke="#ff6b1a" stroke-width="10" stroke-linejoin="round" opacity="0.85"/>
+  <text x="256" y="276" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="96" font-weight="900" text-anchor="middle" fill="#d4ff00" letter-spacing="4">27</text>
+  <text x="256" y="322" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="30" font-weight="800" text-anchor="middle" fill="#f4f4f5" letter-spacing="10">HIVE</text>
+</svg>
