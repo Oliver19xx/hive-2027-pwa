@@ -36,8 +36,8 @@ jobs:
       - name: Build PWA for GitHub Pages
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://ratdmqamoumivshiphte.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJhdGRtcWFtb3VtaXZzaGlwaHRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NjAyOTMsImV4cCI6MjExNDIzNjI5M30.I4J3vna1pqbPL6vHfIutAFJ4zgObNFdODlBnobJiA8' }}
         run: npm run build
 
       - name: Upload Pages artifact
