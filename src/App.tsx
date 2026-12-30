@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import rawLineup from './data/lineup.json';
 import type {
+  Artist,
   GroupSnapshot,
   LineupData,
   LocalSession,
   MarkStatus,
+  Stage,
 } from './types/lineup';
 import {
   createGroup,
   enqueuePick,
   fetchGroup,
+  fetchLineupFromSupabase,
   joinGroup,
+  loadCachedLineup,
   loadCachedSnapshot,
   loadLocalPicks,
   loadQueue,
@@ -22,6 +26,7 @@ import {
   saveQueue,
   saveSession,
   subscribeGroupEvents,
+  subscribeLineupEvents,
 } from './lib/api';
 import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
@@ -41,6 +46,8 @@ export default function App() {
   const [selectedGenre, setSelectedGenre] = useState('all');
   const [onlyMarked, setOnlyMarked] = useState(false);
 
+  const [stages, setStages] = useState<Stage[]>(() => loadCachedLineup()?.stages || LINEUP.stages);
+  const [artists, setArtists] = useState<Artist[]>(() => loadCachedLineup()?.artists || LINEUP.artists);
   const [myPicks, setMyPicks] = useState<Record<string, MarkStatus>>(() => loadLocalPicks());
   const [session, setSession] = useState<LocalSession | null>(() => loadSession());
   const [snapshot, setSnapshot] = useState<GroupSnapshot | null>(() => loadCachedSnapshot());
@@ -59,6 +66,29 @@ export default function App() {
     const t = window.setTimeout(() => setToast(null), 2400);
     return () => window.clearTimeout(t);
   }, [toast]);
+
+  // Load live stages & artists from Supabase (with offline cache/JSON fallback)
+  useEffect(() => {
+    let active = true;
+    fetchLineupFromSupabase()
+      .then((data) => {
+        if (!active || !data) return;
+        setStages(data.stages);
+        setArtists(data.artists);
+      })
+      .catch(() => {
+        // Keep cached/static lineup offline
+      });
+    const unsub = subscribeLineupEvents((data) => {
+      if (!active) return;
+      setStages(data.stages);
+      setArtists(data.artists);
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
 
   // Network listeners
   useEffect(() => {
@@ -282,16 +312,16 @@ export default function App() {
   // All genres sorted
   const allGenres = useMemo(() => {
     const set = new Set<string>();
-    for (const artist of LINEUP.artists) {
+    for (const artist of artists) {
       for (const g of artist.genres) set.add(g);
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, []);
+  }, [artists]);
 
   // Filtered artists
   const filteredArtists = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return LINEUP.artists.filter((artist) => {
+    return artists.filter((artist) => {
       if (selectedStage !== 'all' && artist.stage !== selectedStage) return false;
       if (selectedGenre !== 'all' && !artist.genres.includes(selectedGenre)) return false;
       if (onlyMarked && !myPicks[artist.id]) return false;
@@ -301,7 +331,7 @@ export default function App() {
       }
       return true;
     });
-  }, [search, selectedStage, selectedGenre, onlyMarked, myPicks]);
+  }, [artists, search, selectedStage, selectedGenre, onlyMarked, myPicks]);
 
   // Friend marks lookup per artist (excluding self)
   const friendMarksByArtist = useMemo(() => {
@@ -343,7 +373,7 @@ export default function App() {
           <FilterBar
             search={search}
             onSearchChange={setSearch}
-            stages={LINEUP.stages}
+            stages={stages}
             selectedStage={selectedStage}
             onStageChange={setSelectedStage}
             genres={allGenres}
@@ -354,8 +384,8 @@ export default function App() {
           />
           <LineupView
             artists={filteredArtists}
-            stages={LINEUP.stages}
-            phaseLabel={LINEUP.phaseLabel}
+            stages={stages}
+            phaseLabel={`${stages.length} Stages · ${artists.length} Acts`}
             sourceNote={LINEUP.sourceNote}
             myPicks={myPicks}
             friendMarksByArtist={friendMarksByArtist}
@@ -367,8 +397,8 @@ export default function App() {
 
       {activeTab === 'mine' && (
         <MyPicksView
-          artists={LINEUP.artists}
-          stages={LINEUP.stages}
+          artists={artists}
+          stages={stages}
           myPicks={myPicks}
           friendMarksByArtist={friendMarksByArtist}
           onSetStatus={handleSetStatus}
@@ -381,8 +411,8 @@ export default function App() {
         <GroupView
           session={session}
           snapshot={snapshot}
-          artists={LINEUP.artists}
-          stages={LINEUP.stages}
+          artists={artists}
+          stages={stages}
           connected={connected}
           onOpenModal={() => setModalOpen(true)}
           onNotify={notify}

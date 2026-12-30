@@ -1,10 +1,12 @@
 import type {
+  Artist,
   GroupMember,
   GroupPick,
   GroupSnapshot,
   LocalSession,
   MarkStatus,
   QueuedPickMutation,
+  Stage,
 } from '../types/lineup';
 import { isSupabaseConfigured, supabase } from './supabase';
 
@@ -13,6 +15,7 @@ const STORAGE_KEYS = {
   session: 'hive27_session',
   snapshot: 'hive27_group_snapshot',
   queue: 'hive27_offline_queue',
+  lineup: 'hive27_cached_lineup',
 } as const;
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -103,6 +106,80 @@ export function enqueuePick(artistId: string, status: MarkStatus | null): Queued
   current.push({ artistId, status, queuedAt: new Date().toISOString() });
   saveQueue(current);
   return current;
+}
+
+export interface CachedLineup {
+  stages: Stage[];
+  artists: Artist[];
+  updatedAt: string;
+}
+
+export function loadCachedLineup(): CachedLineup | null {
+  return readJson<CachedLineup | null>(STORAGE_KEYS.lineup, null);
+}
+
+export function saveCachedLineup(lineup: CachedLineup): void {
+  writeJson(STORAGE_KEYS.lineup, lineup);
+}
+
+export async function fetchLineupFromSupabase(): Promise<CachedLineup | null> {
+  if (!isSupabaseConfigured || !supabase) return null;
+
+  const [{ data: stages, error: sErr }, { data: artists, error: aErr }] = await Promise.all([
+    supabase
+      .from('stages')
+      .select('id,name,focus,accent,sort_order')
+      .order('sort_order', { ascending: true }),
+    supabase
+      .from('artists')
+      .select('id,name,stage_id,genres,is_live,is_b2b,is_headliner,day,start_time,end_time,sort_order')
+      .order('sort_order', { ascending: true }),
+  ]);
+
+  if (sErr || aErr || !stages?.length || !artists?.length) return null;
+
+  const result: CachedLineup = {
+    stages: stages.map((s) => ({
+      id: s.id,
+      name: s.name,
+      focus: s.focus,
+      accent: s.accent,
+    })),
+    artists: artists.map((a) => ({
+      id: a.id,
+      name: a.name,
+      stage: a.stage_id,
+      genres: Array.isArray(a.genres) ? a.genres : [],
+      isLive: Boolean(a.is_live),
+      isB2B: Boolean(a.is_b2b),
+      isHeadliner: Boolean(a.is_headliner),
+      day: (a.day as Artist['day']) || undefined,
+      startTime: a.start_time || undefined,
+      endTime: a.end_time || undefined,
+    })),
+    updatedAt: new Date().toISOString(),
+  };
+
+  saveCachedLineup(result);
+  return result;
+}
+
+export function subscribeLineupEvents(onLineup: (lineup: CachedLineup) => void): () => void {
+  if (!isSupabaseConfigured || !supabase) return () => {};
+  const sb = supabase;
+  const refresh = () => {
+    void fetchLineupFromSupabase().then((data) => {
+      if (data) onLineup(data);
+    });
+  };
+  const channel = sb
+    .channel('public-lineup')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'stages' }, refresh)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'artists' }, refresh)
+    .subscribe();
+  return () => {
+    void sb.removeChannel(channel);
+  };
 }
 
 export { isSupabaseConfigured };
