@@ -32,6 +32,7 @@ import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { BottomNav, type ActiveTab } from './components/BottomNav';
 import { GroupModal } from './components/GroupModal';
+import { InstallModal } from './components/InstallModal';
 import type { FriendMark } from './components/ArtistCard';
 import { LineupView } from './views/LineupView';
 import { MyPicksView } from './views/MyPicksView';
@@ -55,6 +56,7 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const [modalOpen, setModalOpen] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -389,6 +391,7 @@ export default function App() {
         pendingCount={pendingCount}
         refreshing={refreshing}
         onRefreshPwa={() => void handleRefreshPwa()}
+        onOpenInstallModal={() => setInstallModalOpen(true)}
         onOpenGroupModal={() => setModalOpen(true)}
       />
 
@@ -463,6 +466,11 @@ export default function App() {
         onCreate={handleCreateGroup}
         onJoin={handleJoinGroup}
         onLeave={handleLeaveGroup}
+      />
+
+      <InstallModal
+        isOpen={installModalOpen}
+        onClose={() => setInstallModalOpen(false)}
       />
     </div>
   );

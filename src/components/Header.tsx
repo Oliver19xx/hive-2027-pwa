@@ -1,4 +1,4 @@
-import { RefreshCw, Users, WifiOff } from 'lucide-react';
+import { Download, RefreshCw, Users, WifiOff } from 'lucide-react';
 import type { LocalSession } from '../types/lineup';
 
 interface HeaderProps {
@@ -10,6 +10,7 @@ interface HeaderProps {
   pendingCount: number;
   refreshing: boolean;
   onRefreshPwa: () => void;
+  onOpenInstallModal: () => void;
   onOpenGroupModal: () => void;
 }
 
@@ -22,6 +23,7 @@ export function Header({
   pendingCount,
   refreshing,
   onRefreshPwa,
+  onOpenInstallModal,
   onOpenGroupModal,
 }: HeaderProps) {
   const isLive = Boolean(session && connected && isOnline);
@@ -46,6 +48,16 @@ export function Header({
       </div>
 
       <div className="header-actions">
+        <button
+          type="button"
+          className="icon-pill"
+          onClick={onOpenInstallModal}
+          aria-label="Anleitung zum App-Installieren öffnen"
+          title="App installieren"
+        >
+          <Download size={15} />
+        </button>
+
         <button
           type="button"
           className="icon-pill"
