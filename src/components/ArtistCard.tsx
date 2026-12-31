@@ -34,9 +34,6 @@ export function ArtistCard({
       <div className="artist-info">
         <div className="artist-name-row">
           <h3 className="artist-name">{artist.name}</h3>
-          {artist.isHeadliner && <span className="badge">Headliner</span>}
-          {artist.isLive && <span className="badge">Live</span>}
-          {artist.isB2B && <span className="badge">B2B</span>}
         </div>
 
         <div className="artist-meta">
