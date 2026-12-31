@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download, X } from 'lucide-react';
 import rawLineup from './data/lineup.json';
 import type {
   Artist,
@@ -57,7 +58,28 @@ export default function App() {
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const [modalOpen, setModalOpen] = useState(false);
   const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [showInstallHint, setShowInstallHint] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as { standalone?: boolean }).standalone === true;
+    if (isStandalone) return false;
+    try {
+      return localStorage.getItem('hive27_install_hint_dismissed') !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [refreshing, setRefreshing] = useState(false);
+
+  const dismissInstallHint = useCallback(() => {
+    setShowInstallHint(false);
+    try {
+      localStorage.setItem('hive27_install_hint_dismissed', '1');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = useCallback((msg: string) => {
@@ -390,10 +412,35 @@ export default function App() {
         isOnline={isOnline}
         pendingCount={pendingCount}
         refreshing={refreshing}
+        highlightInstall={showInstallHint}
         onRefreshPwa={() => void handleRefreshPwa()}
         onOpenInstallModal={() => setInstallModalOpen(true)}
         onOpenGroupModal={() => setModalOpen(true)}
       />
+
+      {showInstallHint && (
+        <div className="install-hint" role="region" aria-label="Hinweis zur App-Installation">
+          <button
+            type="button"
+            className="install-hint-main"
+            onClick={() => setInstallModalOpen(true)}
+          >
+            <Download size={16} color="#d4ff00" style={{ flexShrink: 0 }} />
+            <span>
+              <strong>Als App installieren:</strong> Tippe oben auf das Download-Symbol oder hier für
+              die Anleitung (iPhone &amp; Android).
+            </span>
+          </button>
+          <button
+            type="button"
+            className="install-hint-close"
+            onClick={dismissInstallHint}
+            aria-label="Hinweis schließen"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

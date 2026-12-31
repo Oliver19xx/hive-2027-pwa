@@ -9,6 +9,7 @@ interface HeaderProps {
   isOnline: boolean;
   pendingCount: number;
   refreshing: boolean;
+  highlightInstall?: boolean;
   onRefreshPwa: () => void;
   onOpenInstallModal: () => void;
   onOpenGroupModal: () => void;
@@ -22,6 +23,7 @@ export function Header({
   isOnline,
   pendingCount,
   refreshing,
+  highlightInstall,
   onRefreshPwa,
   onOpenInstallModal,
   onOpenGroupModal,
@@ -50,7 +52,7 @@ export function Header({
       <div className="header-actions">
         <button
           type="button"
-          className="icon-pill"
+          className={`icon-pill ${highlightInstall ? 'highlight' : ''}`}
           onClick={onOpenInstallModal}
           aria-label="Anleitung zum App-Installieren öffnen"
           title="App installieren"
