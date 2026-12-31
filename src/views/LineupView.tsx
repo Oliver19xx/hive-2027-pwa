@@ -42,7 +42,7 @@ export function LineupView({
       {artists.length === 0 ? (
         <div className="empty-state" style={{ marginTop: 14 }}>
           <h3>Keine Artists gefunden</h3>
-          <p>Passe deine Suche oder die Stage-/Genre-Filter an.</p>
+          <p>Passe deine Suche oder den Stage-Filter an.</p>
         </div>
       ) : (
         visibleStages.map((stage) => {

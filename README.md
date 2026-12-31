@@ -21,7 +21,7 @@ So hast du die App wie eine echte Festival-App auf deinem Homescreen – inklusi
 ## ✨ Was du damit machen kannst
 
 - **Artists markieren:** Mit einem Tipp setzt du jeden Act auf **Must** (*Must-See*) oder **Evtl.** (*Vielleicht*). Nochmal tippen hebt die Markierung wieder auf.
-- **Schnell filtern & suchen:** Suche nach Artist-Namen oder filtere nach **Stage**, **Genre** und **„Nur markierte“**.
+- **Schnell filtern & suchen:** Suche nach Artist-Namen oder filtere nach **Stage** und **„Nur markierte“**.
 - **Deine Merkliste („Meine“):** Sieh alle deine Must-Sees und Vielleichts auf einen Blick, kopiere sie als Text (z. B. für eure WhatsApp-Gruppe) oder speichere ein Backup.
 - **Gemeinsam planen („Team“):**
   1. Erstelle eine **Team-ID** (z. B. mit einem Gruppennamen und deinem Nickname) oder tritt mit der Team-ID deiner Freunde bei.

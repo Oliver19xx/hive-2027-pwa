@@ -45,7 +45,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('lineup');
   const [search, setSearch] = useState('');
   const [selectedStage, setSelectedStage] = useState('all');
-  const [selectedGenre, setSelectedGenre] = useState('all');
   const [onlyMarked, setOnlyMarked] = useState(false);
 
   const [stages, setStages] = useState<Stage[]>(() => loadCachedLineup()?.stages || LINEUP.stages);
@@ -361,29 +360,19 @@ export default function App() {
     notify('Gruppe verlassen (lokale Liste behalten)');
   };
 
-  // All genres sorted
-  const allGenres = useMemo(() => {
-    const set = new Set<string>();
-    for (const artist of artists) {
-      for (const g of artist.genres) set.add(g);
-    }
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [artists]);
-
   // Filtered artists
   const filteredArtists = useMemo(() => {
     const q = search.trim().toLowerCase();
     return artists.filter((artist) => {
       if (selectedStage !== 'all' && artist.stage !== selectedStage) return false;
-      if (selectedGenre !== 'all' && !artist.genres.includes(selectedGenre)) return false;
       if (onlyMarked && !myPicks[artist.id]) return false;
       if (q) {
-        const hay = `${artist.name} ${artist.stage} ${artist.genres.join(' ')}`.toLowerCase();
+        const hay = `${artist.name} ${artist.stage}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [artists, search, selectedStage, selectedGenre, onlyMarked, myPicks]);
+  }, [artists, search, selectedStage, onlyMarked, myPicks]);
 
   // Friend marks lookup per artist (excluding self)
   const friendMarksByArtist = useMemo(() => {
@@ -456,9 +445,6 @@ export default function App() {
             stages={stages}
             selectedStage={selectedStage}
             onStageChange={setSelectedStage}
-            genres={allGenres}
-            selectedGenre={selectedGenre}
-            onGenreChange={setSelectedGenre}
             onlyMarked={onlyMarked}
             onToggleOnlyMarked={() => setOnlyMarked((v) => !v)}
           />

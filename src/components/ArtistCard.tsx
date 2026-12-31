@@ -45,11 +45,6 @@ export function ArtistCard({
               {stage.name}
             </span>
           )}
-          {artist.genres.map((g) => (
-            <span key={g} className="genre-tag">
-              #{g}
-            </span>
-          ))}
         </div>
 
         {friendMarks.length > 0 && (

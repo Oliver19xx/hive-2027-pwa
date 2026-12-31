@@ -196,11 +196,6 @@ export function GroupView({
                           {stage.name}
                         </span>
                       )}
-                      {artist.genres.map((g) => (
-                        <span key={g} className="genre-tag">
-                          #{g}
-                        </span>
-                      ))}
                     </div>
                   </div>
                   <span className="match-score">

@@ -7,9 +7,6 @@ interface FilterBarProps {
   stages: Stage[];
   selectedStage: string;
   onStageChange: (stageId: string) => void;
-  genres: string[];
-  selectedGenre: string;
-  onGenreChange: (genre: string) => void;
   onlyMarked: boolean;
   onToggleOnlyMarked: () => void;
 }
@@ -20,9 +17,6 @@ export function FilterBar({
   stages,
   selectedStage,
   onStageChange,
-  genres,
-  selectedGenre,
-  onGenreChange,
   onlyMarked,
   onToggleOnlyMarked,
 }: FilterBarProps) {
@@ -33,7 +27,7 @@ export function FilterBar({
         <input
           type="search"
           className="search-input"
-          placeholder="Artist, Stage oder Genre suchen…"
+          placeholder="Artist oder Stage suchen…"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           aria-label="Artists suchen"
@@ -84,26 +78,6 @@ export function FilterBar({
           <Star size={12} fill={onlyMarked ? '#09090b' : 'none'} />
           Nur markierte
         </button>
-      </div>
-
-      <div className="chip-row" aria-label="Genres filtern">
-        <button
-          type="button"
-          className={`chip ${selectedGenre === 'all' ? 'active' : ''}`}
-          onClick={() => onGenreChange('all')}
-        >
-          Alle Genres
-        </button>
-        {genres.map((genre) => (
-          <button
-            key={genre}
-            type="button"
-            className={`chip ${selectedGenre === genre ? 'active' : ''}`}
-            onClick={() => onGenreChange(genre)}
-          >
-            {genre}
-          </button>
-        ))}
       </div>
     </div>
   );
