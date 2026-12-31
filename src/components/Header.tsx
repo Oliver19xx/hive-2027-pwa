@@ -1,4 +1,4 @@
-import { Users, WifiOff } from 'lucide-react';
+import { RefreshCw, Users, WifiOff } from 'lucide-react';
 import type { LocalSession } from '../types/lineup';
 
 interface HeaderProps {
@@ -8,6 +8,8 @@ interface HeaderProps {
   connected: boolean;
   isOnline: boolean;
   pendingCount: number;
+  refreshing: boolean;
+  onRefreshPwa: () => void;
   onOpenGroupModal: () => void;
 }
 
@@ -18,6 +20,8 @@ export function Header({
   connected,
   isOnline,
   pendingCount,
+  refreshing,
+  onRefreshPwa,
   onOpenGroupModal,
 }: HeaderProps) {
   const isLive = Boolean(session && connected && isOnline);
@@ -42,6 +46,17 @@ export function Header({
       </div>
 
       <div className="header-actions">
+        <button
+          type="button"
+          className="icon-pill"
+          onClick={onRefreshPwa}
+          disabled={refreshing}
+          aria-label="Neueste PWA-Version laden"
+          title="App aktualisieren"
+        >
+          <RefreshCw size={15} className={refreshing ? 'spin' : ''} />
+        </button>
+
         <button
           type="button"
           className="sync-pill"

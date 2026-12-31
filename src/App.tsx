@@ -55,11 +55,39 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const [modalOpen, setModalOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
   }, []);
+
+  const handleRefreshPwa = useCallback(async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    notify('Suche nach neuester Version…');
+    try {
+      // Trigger live lineup refresh (non-blocking)
+      void fetchLineupFromSupabase().catch(() => {});
+
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(
+          registrations.map(async (reg) => {
+            await reg.update().catch(() => {});
+            reg.waiting?.postMessage({ type: 'SKIP_WAITING' });
+          })
+        );
+      }
+
+      if (navigator.onLine && 'caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+    } finally {
+      window.location.reload();
+    }
+  }, [refreshing, notify]);
 
   useEffect(() => {
     if (!toast) return;
@@ -359,6 +387,8 @@ export default function App() {
         connected={connected}
         isOnline={isOnline}
         pendingCount={pendingCount}
+        refreshing={refreshing}
+        onRefreshPwa={() => void handleRefreshPwa()}
         onOpenGroupModal={() => setModalOpen(true)}
       />
 
